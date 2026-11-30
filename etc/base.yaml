@@ -702,6 +702,11 @@ radar_push_endpoint:
   adminProperties: {}
   garmin:
     enabled: true
+  googlehealth:
+    enabled: false
+    googleCloudProjectId: ""
+    subscriberId: ""
+    subscriberEndpointUri: ""
 
 # ---------------------------------------------------- extra services -------------------------------------------------------------
 

@@ -28,6 +28,13 @@ radar_grafana:
 #  google_application_credentials: {{ readFile "../etc/radar-appserver/firebase-adminsdk.json" | quote }}
 #*/}}
 
+# If Google Health is used, please remove the Go template comments and yaml comments.
+#{{/*
+#radar_push_endpoint:
+#  googlehealth:
+#    serviceAccountKey: {{ readFile "../etc/radar-push-endpoint/gha-service-account.json" | quote }}
+#*/}}
+
 # If data transformation of kafka topic data is needed, include the Go template comments and yaml comments below.
 # Make sure to reference a ksql transformation file that contains the required transformation logic.
 # The files below are transform the data from the questionnaire_response and questionnaire_app_events topics to the
