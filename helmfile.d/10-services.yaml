@@ -785,8 +785,6 @@ releases:
       - name: restSourceClients.fitbit.clientSecret
         value: {{ .Values.fitbit_api_secret }}
       {{- end }}
-      - name: restSourceClients.fitbit.enable
-        value: {{ .Values.radar_fitbit_connector._install }}
       - name: restSourceClients.garmin.enable
         value: {{ and .Values.radar_push_endpoint._install .Values.radar_push_endpoint.garmin.enabled }}
       - name: restSourceClients.garmin.clientId

@@ -220,7 +220,10 @@ and [helm-secrets](https://github.com/jkroepke/helm-secrets) but it's outside th
    as `etc/radar-push-endpoint/gha-service-account.json` and uncomment the respective section in
    `etc/production.yaml.gotmpl`.
 
-5. In `etc/secrets.yaml` file, add any passwords, client secrets or API credentials that are determined by services
+5. (Optional) If you are using Fitbit, set `radar_rest_sources_backend.restSourceClients.fitbit.enable` to `"true"`.
+   Installing `radar_fitbit_connector` no longer turns it on.
+
+6. In `etc/secrets.yaml` file, add any passwords, client secrets or API credentials that are determined by services
    outside RADAR-base (for instance Fitbit, Garmin Connect or Google Health). After the installation you can find login
    credentials to the components in this file. Be sure to keep it private.
 
