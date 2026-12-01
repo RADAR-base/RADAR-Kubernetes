@@ -178,7 +178,7 @@ radar_kafka_stack:
 
 catalog_server:
   _install: true
-  _chart_version: 0.9.2
+  _chart_version: 0.9.4
   _extra_timeout: 90
   registry_server: ""
   replicaCount: 1
