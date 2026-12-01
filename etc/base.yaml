@@ -358,6 +358,11 @@ radar_rest_sources_backend:
       enable: "false"
     garmin:
       enable: "false"
+    google:
+      enable: "false"
+  restSourceClientSubscriptions:
+    googlehealth:
+      enabled: false
   # -- Remove when running with ory hydra/kratos setups
   public_key_endpoints: []
   # -- Remove when running with ory hydra/kratos setups
@@ -706,6 +711,7 @@ radar_push_endpoint:
     enabled: false
     googleCloudProjectId: ""
     subscriberId: ""
+    subscriberEndpointUri: ""
 
 # ---------------------------------------------------- extra services -------------------------------------------------------------
 

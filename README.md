@@ -213,7 +213,10 @@ and [helm-secrets](https://github.com/jkroepke/helm-secrets) but it's outside th
    respective section in `etc/production.yaml.gotmpl`.
 
 4. (Optional) If you are using Google Health, set `radar_push_endpoint.googlehealth.enabled` to `true` and fill in its
-   `googleCloudProjectId` and `subscriberId` in `etc/production.yaml`. Store the key of the Google Cloud service account
+   `googleCloudProjectId`, `subscriberId` and `subscriberEndpointUri`
+   (`https://<server_name>/push-endpoint/googlehealth/notifications`) in `etc/production.yaml`. Also set
+   `radar_rest_sources_backend.restSourceClients.google.enable` to `"true"` and
+   `radar_rest_sources_backend.restSourceClientSubscriptions.googlehealth.enabled` to `true`. Store the key of the Google Cloud service account
    as `etc/radar-push-endpoint/gha-service-account.json` and uncomment the respective section in
    `etc/production.yaml.gotmpl`.
 
