@@ -766,6 +766,12 @@ releases:
     <<: *logFailedRelease
     values:
       - {{ .Values.radar_rest_sources_backend | toYaml | indent 8 | trim }}
+      - restSourceClientSubscriptions:
+          googlehealth:
+            subscriberId: {{ dig "restSourceClientSubscriptions" "googlehealth" "subscriberId" (dig "googlehealth" "subscriberId" "" .Values.radar_push_endpoint) .Values.radar_rest_sources_backend | quote }}
+            googleCloudProjectId: {{ dig "restSourceClientSubscriptions" "googlehealth" "googleCloudProjectId" (dig "googlehealth" "googleCloudProjectId" "" .Values.radar_push_endpoint) .Values.radar_rest_sources_backend | quote }}
+            serviceAccountKey: {{ dig "restSourceClientSubscriptions" "googlehealth" "serviceAccountKey" (dig "googlehealth" "serviceAccountKey" "" .Values.radar_push_endpoint) .Values.radar_rest_sources_backend | quote }}
+
     set:
       - name: ingress.hosts
         values: [{{ .Values.server_name }}]
@@ -779,14 +785,8 @@ releases:
       - name: restSourceClients.fitbit.clientSecret
         value: {{ .Values.fitbit_api_secret }}
       {{- end }}
-      - name: restSourceClients.fitbit.enable
-        value: {{ .Values.radar_fitbit_connector._install }}
       - name: restSourceClients.garmin.enable
         value: {{ and .Values.radar_push_endpoint._install .Values.radar_push_endpoint.garmin.enabled }}
-      - name: restSourceClients.garmin.clientId
-        value: {{ dig "restSourceClients" "garmin" "clientId" (dig "garmin" "consumerKey" "" .Values.radar_push_endpoint) .Values.radar_rest_sources_backend }}
-      - name: restSourceClients.garmin.clientSecret
-        value: {{ dig "restSourceClients" "garmin" "clientSecret" (dig "garmin" "consumerSecret" "" .Values.radar_push_endpoint) .Values.radar_rest_sources_backend }}
       - name: client_secret
         value: {{ dig "client_secret" (dig "oauth_clients" "radar_rest_sources_auth_backend" "client_secret" "" .Values.management_portal) .Values.radar_rest_sources_backend }}
       {{ if .Values.radar_rest_sources_backend.registry_server }}
@@ -1090,6 +1090,8 @@ releases:
       {{ end }}
       - name: garmin.userRepositoryClientSecret
         value: {{ dig "garmin" "userRepositoryClientSecret" (dig "oauth_clients" "radar_push_endpoint" "client_secret" "" .Values.management_portal) .Values.radar_push_endpoint }}
+      - name: googlehealth.userRepositoryClientSecret
+        value: {{ dig "googlehealth" "userRepositoryClientSecret" (dig "oauth_clients" "radar_push_endpoint" "client_secret" "" .Values.management_portal) .Values.radar_push_endpoint }}
       {{ if .Values.radar_push_endpoint.registry_server }}
       - name: image.registry
         value: {{ .Values.registry }}/{{ .Values.radar_push_endpoint.registry_server }}

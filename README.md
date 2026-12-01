@@ -120,8 +120,8 @@ curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION="v1.33.2+k3s1" K3S_KUBECONFIG
 
 ### Third party services
 
-Depending on which components you've enabled you might need credentials for Fitbit, REDCap, Google Firebase, etc. You
-need to provide them in order for the respective component to work correctly.
+Depending on which components you've enabled you might need credentials for Fitbit, REDCap, Google Firebase, Google
+Health, etc. You need to provide them in order for the respective component to work correctly.
 
 ### Local machine
 
@@ -212,9 +212,20 @@ and [helm-secrets](https://github.com/jkroepke/helm-secrets) but it's outside th
    Admin SDK private key. Store the generated key as `etc/radar-appserver/firebase-adminsdk.json` and uncomment the
    respective section in `etc/production.yaml.gotmpl`.
 
-4. In `etc/secrets.yaml` file, add any passwords, client secrets or API credentials that are determined by services
-   outside RADAR-base (for instance Fitbit or Garmin Connect). After the installation you can find login credentials to
-   the components in this file. Be sure to keep it private.
+4. (Optional) If you are using Google Health, set `radar_push_endpoint.googlehealth.enabled` to `true` and fill in its
+   `googleCloudProjectId`, `subscriberId` and `subscriberEndpointUri`
+   (`https://<server_name>/push-endpoint/googlehealth/notifications`) in `etc/production.yaml`. Also set
+   `radar_rest_sources_backend.restSourceClients.google.enable` to `"true"` and
+   `radar_rest_sources_backend.restSourceClientSubscriptions.googlehealth.enabled` to `true`. Store the key of the Google Cloud service account
+   as `etc/radar-push-endpoint/gha-service-account.json` and uncomment the respective section in
+   `etc/production.yaml.gotmpl`.
+
+5. (Optional) If you are using Fitbit, set `radar_rest_sources_backend.restSourceClients.fitbit.enable` to `"true"`.
+   Installing `radar_fitbit_connector` no longer turns it on.
+
+6. In `etc/secrets.yaml` file, add any passwords, client secrets or API credentials that are determined by services
+   outside RADAR-base (for instance Fitbit, Garmin Connect or Google Health). After the installation you can find login
+   credentials to the components in this file. Be sure to keep it private.
 
    ```shell
    nano etc/secrets.yaml

@@ -178,7 +178,7 @@ radar_kafka_stack:
 
 catalog_server:
   _install: true
-  _chart_version: 0.9.2
+  _chart_version: 0.9.4
   _extra_timeout: 90
   registry_server: ""
   replicaCount: 1
@@ -349,7 +349,7 @@ radar_rest_sources_authorizer:
 
 radar_rest_sources_backend:
   _install: false
-  _chart_version: 1.5.9
+  _chart_version: 1.6.1
   _extra_timeout: 0
   registry_server: ""
   replicaCount: 1
@@ -358,6 +358,11 @@ radar_rest_sources_backend:
       enable: "false"
     garmin:
       enable: "false"
+    google:
+      enable: "false"
+  restSourceClientSubscriptions:
+    googlehealth:
+      enabled: false
   # -- Remove when running with ory hydra/kratos setups
   public_key_endpoints: []
   # -- Remove when running with ory hydra/kratos setups
@@ -695,13 +700,18 @@ ccSchemaRegistryProxy:
 
 radar_push_endpoint:
   _install: false
-  _chart_version: 0.6.5
+  _chart_version: 0.7.2
   _extra_timeout: 180
   registry_server: ""
   replicaCount: 1
   adminProperties: {}
   garmin:
     enabled: true
+  googlehealth:
+    enabled: false
+    googleCloudProjectId: ""
+    subscriberId: ""
+    subscriberEndpointUri: ""
 
 # ---------------------------------------------------- extra services -------------------------------------------------------------
 
