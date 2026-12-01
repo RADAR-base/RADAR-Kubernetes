@@ -706,7 +706,6 @@ radar_push_endpoint:
     enabled: false
     googleCloudProjectId: ""
     subscriberId: ""
-    subscriberEndpointUri: ""
 
 # ---------------------------------------------------- extra services -------------------------------------------------------------
 

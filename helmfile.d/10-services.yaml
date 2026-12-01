@@ -1102,6 +1102,8 @@ releases:
         value: {{ dig "garmin" "userRepositoryClientSecret" (dig "oauth_clients" "radar_push_endpoint" "client_secret" "" .Values.management_portal) .Values.radar_push_endpoint }}
       - name: googlehealth.userRepositoryClientSecret
         value: {{ dig "googlehealth" "userRepositoryClientSecret" (dig "oauth_clients" "radar_push_endpoint" "client_secret" "" .Values.management_portal) .Values.radar_push_endpoint }}
+      - name: googlehealth.subscriberEndpointUri
+        value: {{ dig "googlehealth" "subscriberEndpointUri" (printf "https://%s/push-endpoint/googlehealth/notifications" .Values.server_name) .Values.radar_push_endpoint }}
       {{ if .Values.radar_push_endpoint.registry_server }}
       - name: image.registry
         value: {{ .Values.registry }}/{{ .Values.radar_push_endpoint.registry_server }}
