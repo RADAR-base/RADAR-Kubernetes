@@ -349,7 +349,7 @@ radar_rest_sources_authorizer:
 
 radar_rest_sources_backend:
   _install: false
-  _chart_version: 1.6.0
+  _chart_version: 1.6.1
   _extra_timeout: 0
   registry_server: ""
   replicaCount: 1
@@ -695,7 +695,7 @@ ccSchemaRegistryProxy:
 
 radar_push_endpoint:
   _install: false
-  _chart_version: 0.7.1
+  _chart_version: 0.7.2
   _extra_timeout: 180
   registry_server: ""
   replicaCount: 1
