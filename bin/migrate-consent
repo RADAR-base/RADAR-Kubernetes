@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Copy signed consent from Kratos identity traits to metadata_admin.
+
+Up to self-enrolment UI 0.3, consent was kept in traits, which participants can edit. Newer versions read it only from
+metadata_admin:
+
+    traits.projects[] = {id, consent, ...}   ->   metadata_admin.study[<id>].consent
+
+Nothing is written without --apply. Consent that is already in metadata_admin is never changed, and the traits are
+left as they are, so the script can be run again. Only identity ids and counts are printed. See docs/keto_oathkeeper.md.
+"""
+import argparse
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+class KratosError(Exception):
+    """Message holds a status or error type only: Kratos bodies can contain personal data."""
+
+
+def call(url, patch=None):
+    request = urllib.request.Request(
+        url,
+        method="PATCH" if patch else "GET",
+        data=json.dumps(patch).encode() if patch else None,
+        headers={"Accept": "application/json", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response), response.headers.get("Link") or ""
+    except urllib.error.HTTPError as e:
+        raise KratosError(f"HTTP {e.code}") from None
+    except (OSError, ValueError) as e:
+        raise KratosError(type(e).__name__) from None
+
+
+def identities(base):
+    token = None
+    while True:
+        query = {"page_size": 250, **({"page_token": token} if token else {})}
+        page, link = call(f"{base}/identities?{urllib.parse.urlencode(query)}")
+        yield from page
+        following = re.search(r'<([^>]*)>;\s*rel="next"', link)
+        if not following:
+            return
+        next_token = urllib.parse.parse_qs(urllib.parse.urlsplit(following[1]).query).get("page_token", [None])[0]
+        if not next_token or next_token == token:
+            raise KratosError("no usable next page token")
+        token = next_token
+
+
+def trait_consents(identity):
+    """Consent per study id, as the enrolment UI stored it in traits."""
+    projects = (identity.get("traits") or {}).get("projects")
+    found = {}
+    for project in projects if isinstance(projects, list) else []:
+        if isinstance(project, dict) and isinstance(project.get("id"), str) and project["id"] and project.get("consent"):
+            found.setdefault(project["id"], project["consent"])
+    return found
+
+
+def recorded(identity, study):
+    """The study's record in metadata_admin, or None."""
+    return ((identity.get("metadata_admin") or {}).get("study") or {}).get(study)
+
+
+def patch_for(identity, study, consent):
+    """JSON Patch that adds the consent as deep as the existing parents allow, so nothing beside it is replaced."""
+    key = study.replace("~", "~0").replace("/", "~1")
+    metadata = identity.get("metadata_admin")
+    if metadata is None:
+        path, value = "/metadata_admin", {"study": {study: {"consent": consent}}}
+    elif metadata.get("study") is None:
+        path, value = "/metadata_admin/study", {study: {"consent": consent}}
+    elif recorded(identity, study) is None:
+        path, value = f"/metadata_admin/study/{key}", {"consent": consent}
+    else:
+        path, value = f"/metadata_admin/study/{key}/consent", consent
+    return [{"op": "add", "path": path, "value": value}]
+
+
+def migrate(base, apply, out=print):
+    counts = dict.fromkeys(("identities", "to_copy", "copied", "already_there", "different", "failed"), 0)
+    for listed in identities(base):
+        counts["identities"] += 1
+        if not trait_consents(listed):
+            continue
+        url = f"{base}/identities/{urllib.parse.quote(listed['id'], safe='')}"
+        try:
+            # The list can be minutes old: decide on the identity as it is now.
+            current, _ = call(url)
+            for study, consent in trait_consents(current).items():
+                existing = (recorded(current, study) or {}).get("consent")
+                if existing is not None:
+                    counts["already_there"] += 1
+                    if existing != consent:
+                        counts["different"] += 1
+                        out(f"{listed['id']}: consent in metadata_admin differs from traits, left unchanged")
+                    continue
+                counts["to_copy"] += 1
+                if not apply:
+                    continue
+                call(url, patch_for(current, study, consent))
+                current, _ = call(url)
+                if (recorded(current, study) or {}).get("consent") != consent:
+                    raise KratosError("consent not found after writing it")
+                counts["copied"] += 1
+        except (KratosError, AttributeError, TypeError) as e:
+            counts["failed"] += 1
+            out(f"{listed['id']}: failed, {e if isinstance(e, KratosError) else 'unexpected metadata_admin layout'}")
+    return counts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--url", default="http://localhost:4434/admin", help="Kratos admin API (default: %(default)s)")
+    parser.add_argument("--apply", action="store_true", help="write the changes (default: dry run)")
+    args = parser.parse_args()
+    try:
+        counts = migrate(args.url.rstrip("/"), args.apply)
+    except KratosError as e:
+        sys.exit(f"Could not list identities: {e}")
+    print(("Applied: " if args.apply else "Dry run, nothing written: ") + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    sys.exit(1 if counts["failed"] else 0)
+
+
+if __name__ == "__main__":
+    main()
