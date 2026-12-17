@@ -223,7 +223,7 @@ cloudnative_postgresql:
 
 management_portal:
   _install: true
-  _chart_version: 1.6.3
+  _chart_version: 1.8.0
   _extra_timeout: 210
   replicaCount: 1  # should be 1
   managementportal:
@@ -238,10 +238,17 @@ management_portal:
     from: noreply@example.com
     starttls: false
     auth: true
+  # How ManagementPortal decides who may do what: 'token' (default), 'shadow' (decides by token, logs where Keto
+  # disagrees) or 'keto'. The last two need radar_keto. See docs/keto_oathkeeper.md before changing this.
+  # authorization:
+  #   backend: shadow
+  #   keto:
+  #     readUrl: http://radar-keto-read:4466
+  #     writeUrl: http://radar-keto-write:4467
 
 radar_kratos:
   _install: false
-  _chart_version: 0.1.2
+  _chart_version: 0.2.0
   _extra_timeout: 0
   kratos:
     kratos:
@@ -251,13 +258,38 @@ radar_kratos:
 
 radar_self_enrolment_ui:
   _install: false
-  _chart_version: 0.3.1
+  _chart_version: 0.5.0
   _extra_timeout: 0
+  # The client secret must equal radar_hydra.oauth_clients.SEP.client_secret. Set both in secrets.yaml.
+  # auth:
+  #   sep:
+  #     clientSecret: <secret>
 
 radar_hydra:
   _install: false
-  _chart_version: 0.2.2
+  _chart_version: 0.4.0
   _extra_timeout: 0
+  # oauth_clients:
+  #   delegate-api:
+  #     enable: true
+
+# Ory Keto stores who may do what. Needs the keto database, see docs/keto_oathkeeper.md.
+radar_keto:
+  _install: false
+  _chart_version: 0.1.0
+  _extra_timeout: 0
+
+# Ory Oathkeeper checks requests before they reach the services. Needs radar_hydra and radar_keto, and a signing key
+# in secrets.yaml, see docs/keto_oathkeeper.md.
+radar_oathkeeper:
+  _install: false
+  _chart_version: 0.1.0
+  _extra_timeout: 0
+  # Send outside traffic through Oathkeeper. No other Ingress may claim the same paths.
+  # oathkeeper:
+  #   ingress:
+  #     proxy:
+  #       enabled: true
 
 app_config:
   _install: false

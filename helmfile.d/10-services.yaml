@@ -269,6 +269,9 @@ releases:
       - cloudnativepg-operator
     <<: *logFailedRelease
     values:
+      {{- if .Values.radar_keto._install }}
+      - "../etc/radar-keto/cloudnative-postgresql.yaml"
+      {{- end }}
       - {{ .Values.cloudnative_postgresql | toYaml | indent 8 | trim }}
     set:
       - name: cluster.backups.s3.accessKey
@@ -280,19 +283,39 @@ releases:
       - name: cluster.recovery.s3.secretKey
         value: {{ .Values.s3_secret_key }}
 
+  # Secrets shared by the Ory services and ManagementPortal. Local chart.
+  - name: ory-secrets
+    chart: ../etc/ory-secrets
+    installed: {{ or .Values.radar_kratos._install .Values.radar_oathkeeper._install }}
+    timeout: {{ .Values.base_timeout }}
+    <<: *logFailedRelease
+    values:
+      - kratos:
+          enabled: {{ .Values.radar_kratos._install }}
+          webhookApiKey: {{ .Values | get "radar_kratos.secrets.webhook_api_key" "" | quote }}
+        oathkeeper:
+          enabled: {{ .Values.radar_oathkeeper._install }}
+          idTokenJwks: {{ .Values | get "radar_oathkeeper.secrets.id_token_jwks" "" | quote }}
+
   - name: management-portal
     chart: radar/management-portal
     version: {{ .Values.management_portal._chart_version }}
     installed: {{ .Values.management_portal._install }}
     timeout: {{ add .Values.base_timeout .Values.management_portal._extra_timeout }}
-    {{ if or .Values.postgresql._install .Values.catalog_server._install .Values.cloudnative_postgresql._install }}
+    {{ if or .Values.postgresql._install .Values.catalog_server._install .Values.cloudnative_postgresql._install .Values.radar_kratos._install }}
     needs:
+      {{ if .Values.radar_kratos._install }}- ory-secrets{{ end }}
       {{ if .Values.postgresql._install }}- postgresql{{ end }}
       {{ if .Values.cloudnative_postgresql._install }}- radar-cloudnative-postgresql{{ end }}
       {{ if .Values.catalog_server._install }}- catalog-server{{ end }}
     {{ end }}
     <<: *logFailedRelease
     values:
+      {{- if .Values.radar_kratos._install }}
+      - identity_server:
+          webhook_api_key:
+            existingSecret: radar-kratos-webhook-key
+      {{- end }}
       - {{ .Values.management_portal | toYaml | indent 8 | trim }}
     set:
       - name: ingress.hosts
@@ -368,11 +391,10 @@ releases:
     <<: *logFailedRelease
     values:
       - {{ .Values.radar_kratos | toYaml | indent 8 | trim }}
-    {{ if or .Values.postgresql._install .Values.cloudnative_postgresql._install }}
     needs:
+    {{ if .Values.radar_kratos._install }}- ory-secrets{{ end }}
     {{ if .Values.postgresql._install }}- postgresql{{ end }}
     {{ if .Values.cloudnative_postgresql._install }}- radar-cloudnative-postgresql{{ end }}
-    {{ end }}
     set:
       - name: kratos.server_name
         value: {{ .Values.server_name }}
@@ -402,10 +424,41 @@ releases:
     set:
       - name: hydra.server_name
         value: {{ .Values.server_name }}
-      - name: hydra.hydra.secrets.system[0]
+      - name: hydra.hydra.config.secrets.system[0]
         value: {{ .Values.radar_hydra.secrets.system }}
-      - name: hydra.hydra.secrets.cookie[0]
+      - name: hydra.hydra.config.secrets.cookie[0]
         value: {{ .Values.radar_hydra.secrets.cookie }}
+
+  - name: radar-keto
+    chart: radar/radar-keto
+    version: {{ .Values.radar_keto._chart_version }}
+    installed: {{ .Values.radar_keto._install }}
+    timeout: {{ add .Values.base_timeout .Values.radar_keto._extra_timeout }}
+    {{ if or .Values.postgresql._install .Values.cloudnative_postgresql._install }}
+    needs:
+    {{ if .Values.postgresql._install }}- postgresql{{ end }}
+    {{ if .Values.cloudnative_postgresql._install }}- radar-cloudnative-postgresql{{ end }}
+    {{ end }}
+    <<: *logFailedRelease
+    values:
+      - {{ .Values.radar_keto | toYaml | indent 8 | trim }}
+
+  # Not ready until it has fetched Hydra's signing keys, so Hydra and Keto come first.
+  - name: radar-oathkeeper
+    chart: radar/radar-oathkeeper
+    version: {{ .Values.radar_oathkeeper._chart_version }}
+    installed: {{ .Values.radar_oathkeeper._install }}
+    timeout: {{ add .Values.base_timeout .Values.radar_oathkeeper._extra_timeout }}
+    needs:
+    {{ if .Values.radar_oathkeeper._install }}- ory-secrets{{ end }}
+    {{ if .Values.radar_hydra._install }}- radar-hydra{{ end }}
+    {{ if .Values.radar_keto._install }}- radar-keto{{ end }}
+    <<: *logFailedRelease
+    values:
+      - {{ omit .Values.radar_oathkeeper "secrets" | toYaml | indent 8 | trim }}
+    set:
+      - name: oathkeeper.server_name
+        value: {{ .Values.server_name }}
 
   - name: radar-self-enrolment-ui
     chart: radar/radar-self-enrolment-ui
@@ -416,12 +469,8 @@ releases:
     values:
       - {{ .Values.radar_self_enrolment_ui | toYaml | indent 8 | trim }}
     set:
-      - name: serverName
+      - name: server_name
         value: {{ .Values.server_name }}
-      - name: kratosPublicUrl
-        value: https://{{ .Values.server_name }}/kratos
-      - name: kratosBrowserUrl
-        value: https://{{ .Values.server_name }}/kratos
 
   - name: radar-appserver-postgresql
     chart: radar/radar-postgresql

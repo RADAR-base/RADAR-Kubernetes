@@ -5,6 +5,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # Initialize a RADAR-base deployment where all components are installed.
 yes | ./bin/init
 sed -i '/_install: /s/false/true/' etc/production.yaml
+# Rendering stops on a missing Oathkeeper signing key. This is not a usable one.
+yq -i '.radar_oathkeeper.secrets.id_token_jwks = "{\"keys\":[{\"d\":\"none\"}]}"' etc/secrets.yaml
 
 helmfile template | grep -E "helm.sh/chart:|image:|containers:|initContainers:" | uniq | sed -r "s/\s+//g" | sed "s/\"//g" | sed -r "s/^-//g" > /tmp/helmfile.txt
 

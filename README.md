@@ -407,6 +407,7 @@ next steps.
 ## Service-specific documentation
 
 - [Configuration of external PostgreSQL and TimescaleDB databases](docs/external_postgresql_databases.md)
+- [Ory services, Keto and Oathkeeper](docs/keto_oathkeeper.md)
 - [Data Dashboard Backend data transformation](docs/ksql-server_for_data-dashboard-backend.md)
 
 ## Troubleshooting
