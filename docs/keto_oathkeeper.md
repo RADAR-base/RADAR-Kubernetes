@@ -169,9 +169,8 @@ ManagementPortal login breaks.
 
 Hydra can ask the self-enrolment UI to refresh the claims in each token it issues. Without it, refreshed tokens keep the
 old claims. No chart sets it up. The radar-hydra chart has no value for it, but it passes `hydra.hydra.config` on to
-Hydra, so you can set the Hydra keys yourself in `etc/production.yaml`. The URL is the portal service, path `/study/api/token-hook`
-(`/study` is the UI's `basePath`); Hydra sends the key in the `Authorization` header and the UI checks it against
-`tokenHookApiKey`. Use the same value in both places, set in `etc/secrets.yaml`:
+Hydra, so you can set the Hydra keys yourself in `etc/production.yaml`. The URL is the UI's auth app,
+path `/api/token-hook`; Hydra sends the key in the `Authorization` header and the auth app checks it against `tokenHookApiKey`. Use the same value in both places, set in `etc/secrets.yaml`:
 
 ```yaml
 radar_self_enrolment_ui:
@@ -184,7 +183,7 @@ radar_hydra:
       config:
         oauth2:
           token_hook:
-            url: http://radar-self-enrolment-ui/study/api/token-hook
+            url: http://radar-self-enrolment-ui-auth/api/token-hook
             auth:
               type: api_key
               config:
@@ -193,7 +192,8 @@ radar_hydra:
                 value: Bearer <key>
 ```
 
-The key then also sits in Hydra's configuration. Check that the self-enrolment UI network policy admits Hydra.
+The key then also sits in Hydra's configuration. The chart's network policy admits Hydra to the auth app, not to the portal,
+so do not use the portal's address here. While the hook cannot be reached, Hydra refuses to issue tokens.
 
 ## Install Keto and Oathkeeper
 
