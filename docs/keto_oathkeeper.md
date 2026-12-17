@@ -126,8 +126,14 @@ for clients without one. This includes `ManagementPortalapp`, which is enabled b
    ```
 
 7. Check the staff accounts from step 4. Earlier versions could link a staff account to an identity that belongs to
-   someone else, and whoever owns the identity can sign in as that account. For each account, compare the email address
-   with that of the identity (with the connection from step 5 open):
+   someone else, and whoever owns the identity can sign in as that account. Open the connection to the Kratos admin API
+   again, because the upgrade closed the one from step 5:
+
+   ```shell
+   kubectl port-forward service/radar-kratos-admin 4434:80
+   ```
+
+   For each account, compare the email address with that of the identity:
 
    ```shell
    curl -s http://localhost:4434/admin/identities/<identity> | jq -r .traits.email
@@ -140,6 +146,8 @@ for clients without one. This includes `ManagementPortalapp`, which is enabled b
    ```sql
    UPDATE radar_user SET identity = NULL WHERE login = '<login>';
    ```
+
+   Participants who shared an identity lose their link too. The backup from step 1 shows which ones.
 
 ## Install Keto and Oathkeeper
 
@@ -160,6 +168,8 @@ for clients without one. This includes `ManagementPortalapp`, which is enabled b
    ```shell
    kubectl exec -i "$(kubectl get pod -o name -l cnpg.io/cluster=radar-cloudnative-postgresql-cluster,cnpg.io/instanceRole=primary)" -c postgres -- psql -c 'CREATE DATABASE keto OWNER keto'
    ```
+
+   If it says that the role `keto` does not exist, wait a minute for the operator to create it and try again.
 
    If you set `secret.users`, `postInitSQL` or `roles` under `cloudnative_postgresql` yourself, your lists replace the ones
    in `etc/radar-keto/cloudnative-postgresql.yaml`. Add the `keto` entries from that file to yours first.
@@ -194,8 +204,40 @@ for clients without one. This includes `ManagementPortalapp`, which is enabled b
    curl -X POST -H "Authorization: Bearer $TOKEN" https://<server_name>/managementportal/api/admin/keto/resync
    ```
 
-7. Watch the ManagementPortal logs for decisions where Keto disagrees. When there are none left, set `backend: keto`.
-   Setting it back to `token` undoes this.
+   Do not go on to step 7 while `failed` in the answer is above 0. Fix the cause shown in the ManagementPortal logs and
+   run it again.
 
-8. To send outside traffic through Oathkeeper, set `radar_oathkeeper.oathkeeper.ingress.proxy.enabled: true`. Turn off the
-   Ingresses of the services it covers first, because two Ingresses cannot serve the same path.
+7. Watch the ManagementPortal logs for `authz_shadow_mismatch` (Keto disagrees) and `authz_shadow_error` (Keto cannot be
+   reached). When there are none left, set `backend: keto`. Setting it back to `token` undoes this.
+
+8. Optional: send outside traffic through Oathkeeper. First check that it passes requests on. This must print `200`:
+
+   ```shell
+   kubectl port-forward service/radar-oathkeeper-proxy 4455:4455
+   ```
+
+   ```shell
+   curl -s -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $TOKEN" http://localhost:4455/managementportal/api/projects
+   ```
+
+   Then switch, at a quiet time: two Ingresses cannot serve the same path, so the old ones go off as the new one comes on.
+
+   ```yaml
+   management_portal:
+     ingress:
+       enabled: false
+   radar_kratos:
+     kratos:
+       ingress:
+         public:
+           enabled: false
+   radar_oathkeeper:
+     oathkeeper:
+       ingress:
+         proxy:
+           enabled: true
+   ```
+
+   Other paths it takes over are listed under `oathkeeper.ingress.proxy.hosts` in the chart. Turn off any Ingress of your
+   own on those paths as well. Run `helmfile sync`, then check that you can sign in. To go back, remove these settings and
+   run `helmfile sync` again.
