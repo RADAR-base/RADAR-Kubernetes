@@ -264,13 +264,20 @@ radar_self_enrolment_ui:
   # auth:
   #   sep:
   #     clientSecret: <secret>
+  # Without platformBackendUrl enrolment is closed. Set allowEnrolmentWithoutStatus to keep every study open.
+  # platformBackendUrl: http://<platform-backend-service>:<port>
+  # allowEnrolmentWithoutStatus: false
 
 radar_hydra:
   _install: false
   _chart_version: 0.4.0
   _extra_timeout: 0
+  # Every enabled client needs a client_secret. ManagementPortalapp gets management_portal.managementportal.frontend_client_secret
+  # unless you set it here. Other clients: set client_secret in secrets.yaml.
   # oauth_clients:
   #   delegate-api:
+  #     enable: true
+  #   platform_backend:
   #     enable: true
 
 # Ory Keto stores who may do what. Needs the keto database, see docs/keto_oathkeeper.md.

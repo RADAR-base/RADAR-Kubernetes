@@ -428,6 +428,11 @@ releases:
         value: {{ .Values.radar_hydra.secrets.system }}
       - name: hydra.hydra.config.secrets.cookie[0]
         value: {{ .Values.radar_hydra.secrets.cookie }}
+      # The client Management Portal logs in with must share its secret. An explicit value in radar_hydra wins.
+      {{ if not (dig "oauth_clients" "ManagementPortalapp" "client_secret" "" .Values.radar_hydra) }}
+      - name: oauth_clients.ManagementPortalapp.client_secret
+        value: {{ .Values.management_portal.managementportal.frontend_client_secret | quote }}
+      {{ end }}
 
   - name: radar-keto
     chart: radar/radar-keto
