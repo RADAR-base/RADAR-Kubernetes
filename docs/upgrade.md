@@ -2,6 +2,7 @@
 
 <!-- TOC -->
 * [Upgrade instructions](#upgrade-instructions)
+  * [Upgrade to the next RADAR-Kubernetes version](#upgrade-to-the-next-radar-kubernetes-version)
   * [Upgrade to RADAR-Kubernetes version 1.3.0](#upgrade-to-radar-kubernetes-version-140)
     * [Update `mods/migration/1.3.0.yaml` mods file](#update-modsmigration140yaml-mods-file)
     * [Update `production.yaml` file](#update-productionyaml-file)
@@ -40,6 +41,12 @@
 <!-- TOC -->
 
 Run the following instructions to upgrade an existing RADAR-Kubernetes cluster.
+
+## Upgrade to the next RADAR-Kubernetes version
+
+If you run Ory Kratos, Ory Hydra or the self-enrolment UI, follow
+[these steps](keto_oathkeeper.md#upgrade-an-existing-installation) before running `helmfile sync`. Other installations
+need no action.
 
 ## Upgrade to RADAR-Kubernetes version 1.3.0
 

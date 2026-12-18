@@ -48,6 +48,9 @@ radar_kratos:
 radar_hydra:
   hydra:
     advertised_protocol: http
+radar_oathkeeper:
+  oathkeeper:
+    advertised_protocol: http
 radar_jdbc_connector_data_dashboard_backend:
   timescaledb:
     cluster:

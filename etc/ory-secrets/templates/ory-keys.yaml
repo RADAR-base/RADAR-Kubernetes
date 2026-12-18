@@ -1,0 +1,26 @@
+{{- if .Values.kratos.enabled }}
+{{- if not (regexMatch "^[!-~]{32,}$" (toString .Values.kratos.webhookApiKey)) }}
+{{- fail "radar_kratos.secrets.webhook_api_key in etc/secrets.yaml must be a random value of at least 32 characters without spaces. See docs/keto_oathkeeper.md." }}
+{{- end }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: radar-kratos-webhook-key
+type: Opaque
+data:
+  api-key: {{ .Values.kratos.webhookApiKey | b64enc | quote }}
+{{- end }}
+{{- if .Values.oathkeeper.enabled }}
+{{- $keys := (fromJson (toString .Values.oathkeeper.idTokenJwks)).keys }}
+{{- if or (not $keys) (not (dig "d" "" (first $keys))) }}
+{{- fail "radar_oathkeeper.secrets.id_token_jwks in etc/secrets.yaml must be a JSON key set with a private key. See docs/keto_oathkeeper.md." }}
+{{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: radar-oathkeeper-id-token
+type: Opaque
+data:
+  mutator.id_token.jwks.json: {{ .Values.oathkeeper.idTokenJwks | b64enc | quote }}
+{{- end }}
