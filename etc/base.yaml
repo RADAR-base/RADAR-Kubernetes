@@ -255,6 +255,11 @@ radar_kratos:
       courier:
         smtp:
           from_address: radar@thehyve.nl
+      # Apps that ask for a second factor (acr_values=aal2) read the session after the password step:
+      # config:
+      #   session:
+      #     whoami:
+      #       required_aal: aal1
 
 radar_self_enrolment_ui:
   _install: false
@@ -297,6 +302,17 @@ radar_oathkeeper:
   #   ingress:
   #     proxy:
   #       enabled: true
+  # Routes for services that create organizations, projects and accounts in platform-backend. Not loaded by default.
+  # A list replaces the chart's list, so repeat all the files. See docs/keto_oathkeeper.md.
+  # oathkeeper:
+  #   oathkeeper:
+  #     config:
+  #       access_rules:
+  #         repositories:
+  #           - file:///etc/rules/mp.yaml
+  #           - file:///etc/rules/kratos.yaml
+  #           - file:///etc/rules/platform-backend.yaml
+  #           - file:///etc/rules/platform-backend-provisioning.yaml
 
 app_config:
   _install: false

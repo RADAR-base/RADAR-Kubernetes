@@ -305,6 +305,27 @@ service names:
   that calls these services.
 - Their pods need the labels named in the `radar-keto` and `radar-oathkeeper` chart READMEs, or the network policies block them.
 
+### Services that provision organizations, projects and accounts
+
+project-service and user-service have routes to create organizations, projects and accounts, and to look them up by name,
+identity or exact email. Only client-credentials callers listed in the service's own config may use them:
+
+1. In `radar_oathkeeper`, add `file:///etc/rules/platform-backend-provisioning.yaml` to
+   `oathkeeper.oathkeeper.config.access_rules.repositories` (see `etc/base.yaml`; repeat the three other files, because
+   a list replaces the default). The chart mounts the file already.
+2. List the caller's Hydra client id in project-service `gateway.clients` and in user-service `serviceClients`
+   (`USER_SERVICE_SERVICE_CLIENTS`, comma-separated). Both default to `delegate-api`, so keep it in the list.
+3. Give that client the `client_credentials` grant and the audience `platform-backend` in `radar_hydra.oauth_clients`.
+
+## Second factor (authenticator app)
+
+The self-enrolment UI can ask for an authenticator app code at sign-in, and an OAuth client can require it with
+`acr_values=aal2`. Kratos has the `totp` method on already, and nobody is asked for a code until they set one up in
+account settings. To let the UI read a session that has passed only the password step, set
+`radar_kratos.kratos.config.session.whoami.required_aal: aal1` (see `etc/base.yaml`) and run `helmfile sync`. Hydra's
+`urls.logout` already points at the UI's logout page, so sign-out needs no new setting. Tokens get an `aal` claim from
+the token hook, so turn the hook on ([Hydra's token hook](#hydras-token-hook)) if refreshed tokens must keep it.
+
 ## radar-jersey services
 
 Services built with the new radar-jersey release read two settings: `AUTH_AUTHORIZATION_BACKEND` (`token`, `shadow` or
