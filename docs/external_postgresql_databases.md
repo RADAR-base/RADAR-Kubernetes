@@ -97,7 +97,8 @@ radar_upload_connect_backend:
 
 ### Kratos and Hydra configuration
 
-For Ory Kratos and Hydra, Kubernetes Secret resources should be created according the following specifications:
+For Ory Kratos and Hydra, Kubernetes Secret resources should be created according the following specifications. If you
+install `radar_keto`, also create `radar-cloudnative-postgresql-keto` in the same way, pointing to the `keto` database:
 
 ```yaml
 apiVersion: v1

@@ -48,6 +48,11 @@ radar_hydra:
         tls: []
       admin:
         tls: []
+radar_oathkeeper:
+  oathkeeper:
+    ingress:
+      proxy:
+        tls: []
 kube_prometheus_stack:
   kube-prometheus-stack:
     grafana:

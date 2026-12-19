@@ -1,0 +1,7 @@
+# Filled in by helmfile.d/10-services.yaml. Do not put secrets in this file.
+kratos:
+  enabled: false
+  webhookApiKey: ""
+oathkeeper:
+  enabled: false
+  idTokenJwks: ""

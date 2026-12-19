@@ -43,6 +43,8 @@ jobs:
         run: |
           DNAME='CN=CI,O=TheHyve,L=Utrecht,C=NL' ./bin/init
           cp etc/base-secrets.yaml etc/secrets.yaml
+          # bin/generate-secrets does not create Oathkeeper's signing key; make one as docs/keto_oathkeeper.md does.
+          jwks="$(docker run --rm oryd/oathkeeper:v26.2.0 credentials generate --alg RS256)" yq -i '.radar_oathkeeper.secrets.id_token_jwks = strenv(jwks)' etc/secrets.yaml
           sed -i "/secrets.yaml/a \      - ../.github/ci_config/secrets.yaml.gotmpl" environments.yaml
           sed -i '/_install: /s/false/true/' etc/production.yaml
           # Deploy a minimal deployment accessible on 'localhost:80' with monitoring enabled

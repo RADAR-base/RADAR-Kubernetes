@@ -1,0 +1,97 @@
+# Adds the keto database and user to radar-cloudnative-postgresql. Used only when radar_keto._install is true.
+# Helm replaces lists instead of merging them, so each list repeats the chart's defaults (chart 0.4.1) and adds keto.
+# Keep them in step with the chart. Lists set under cloudnative_postgresql in production.yaml win over these.
+secret:
+  users:
+    - user: managementportal
+      dbname: managementportal
+    - user: restsourceauthorizer
+      dbname: restsourceauthorizer
+    - user: appconfig
+      dbname: appconfig
+    - user: kratos
+      dbname: kratos
+    - user: hydra
+      dbname: hydra
+    - user: appserver
+      dbname: appserver
+    - user: uploadconnector
+      dbname: uploadconnector
+    - user: keto
+      dbname: keto
+cluster:
+  cluster:
+    initdb:
+      # Runs only when the database cluster is first created. See docs/keto_oathkeeper.md for existing clusters.
+      postInitSQL:
+        - CREATE USER restsourceauthorizer
+        - CREATE USER appconfig
+        - CREATE USER kratos
+        - CREATE USER hydra
+        - CREATE USER appserver
+        - CREATE USER uploadconnector
+        - CREATE USER keto
+        - CREATE DATABASE restsourceauthorizer OWNER restsourceauthorizer
+        - CREATE DATABASE appconfig OWNER appconfig
+        - CREATE DATABASE kratos OWNER kratos
+        - CREATE DATABASE hydra OWNER hydra
+        - CREATE DATABASE appserver OWNER appserver
+        - CREATE DATABASE uploadconnector OWNER uploadconnector
+        - CREATE DATABASE keto OWNER keto
+    roles:
+      - name: managementportal
+        ensure: present
+        comment: User for the managementportal database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-managementportal
+      - name: restsourceauthorizer
+        ensure: present
+        comment: User for the restsourceauthorizer database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-restsourceauthorizer
+      - name: appconfig
+        ensure: present
+        comment: User for the appconfig database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-appconfig
+      - name: kratos
+        ensure: present
+        comment: User for the kratos database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-kratos
+      - name: hydra
+        ensure: present
+        comment: User for the hydra database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-hydra
+      - name: appserver
+        ensure: present
+        comment: User for the appserver database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-appserver
+      - name: uploadconnector
+        ensure: present
+        comment: User for the uploadconnector database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-uploadconnector
+      - name: keto
+        ensure: present
+        comment: User for the keto database
+        login: true
+        superuser: false
+        passwordSecret:
+          name: radar-cloudnative-postgresql-keto

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: ory-secrets
+description: Creates the Secrets that the Ory charts and ManagementPortal read, from the values in etc/secrets.yaml.
+type: application
+version: 0.1.0

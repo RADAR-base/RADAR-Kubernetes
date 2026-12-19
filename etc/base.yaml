@@ -236,7 +236,7 @@ cloudnative_postgresql:
 
 management_portal:
   _install: true
-  _chart_version: 1.6.3
+  _chart_version: 1.8.0
   _extra_timeout: 210
   registry_server: ""
   replicaCount: 1  # should be 1
@@ -252,26 +252,81 @@ management_portal:
     from: noreply@example.com
     starttls: false
     auth: true
+  # How ManagementPortal decides who may do what: 'token' (default), 'shadow' (decides by token, logs where Keto
+  # disagrees) or 'keto'. The last two need radar_keto. See docs/keto_oathkeeper.md before changing this.
+  # authorization:
+  #   backend: shadow
+  #   keto:
+  #     readUrl: http://radar-keto-read:4466
+  #     writeUrl: http://radar-keto-write:4467
 
 radar_kratos:
   _install: false
-  _chart_version: 0.1.2
+  _chart_version: 0.2.0
   _extra_timeout: 0
   kratos:
     kratos:
       courier:
         smtp:
           from_address: radar@thehyve.nl
+      # Apps that ask for a second factor (acr_values=aal2) read the session after the password step:
+      # config:
+      #   session:
+      #     whoami:
+      #       required_aal: aal1
 
 radar_self_enrolment_ui:
   _install: false
-  _chart_version: 0.3.1
+  _chart_version: 0.5.0
   _extra_timeout: 0
+  # The client secret must equal radar_hydra.oauth_clients.SEP.client_secret. Set both in secrets.yaml.
+  # auth:
+  #   sep:
+  #     clientSecret: <secret>
+  # Without platformBackendUrl enrolment is closed. Set allowEnrolmentWithoutStatus to keep every study open.
+  # platformBackendUrl: http://<platform-backend-service>:<port>
+  # allowEnrolmentWithoutStatus: false
 
 radar_hydra:
   _install: false
-  _chart_version: 0.2.2
+  _chart_version: 0.4.0
   _extra_timeout: 0
+  # Every enabled client needs a client_secret. ManagementPortalapp gets management_portal.managementportal.frontend_client_secret
+  # unless you set it here. Other clients: set client_secret in secrets.yaml.
+  # oauth_clients:
+  #   delegate-api:
+  #     enable: true
+  #   platform_backend:
+  #     enable: true
+
+# Ory Keto stores who may do what. Needs the keto database, see docs/keto_oathkeeper.md.
+radar_keto:
+  _install: false
+  _chart_version: 0.1.0
+  _extra_timeout: 0
+
+# Ory Oathkeeper checks requests before they reach the services. Needs radar_hydra and radar_keto, and a signing key
+# in secrets.yaml, see docs/keto_oathkeeper.md.
+radar_oathkeeper:
+  _install: false
+  _chart_version: 0.1.0
+  _extra_timeout: 0
+  # Send outside traffic through Oathkeeper. No other Ingress may claim the same paths.
+  # oathkeeper:
+  #   ingress:
+  #     proxy:
+  #       enabled: true
+  # Routes for services that create organizations, projects and accounts in platform-backend. Not loaded by default.
+  # A list replaces the chart's list, so repeat all the files. See docs/keto_oathkeeper.md.
+  # oathkeeper:
+  #   oathkeeper:
+  #     config:
+  #       access_rules:
+  #         repositories:
+  #           - file:///etc/rules/mp.yaml
+  #           - file:///etc/rules/kratos.yaml
+  #           - file:///etc/rules/platform-backend.yaml
+  #           - file:///etc/rules/platform-backend-provisioning.yaml
 
 app_config:
   _install: false
